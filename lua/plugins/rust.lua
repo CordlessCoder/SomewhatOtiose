@@ -2,7 +2,7 @@ return {
 	{
 		"mrcjkb/rustaceanvim",
 		lazy = true,
-		version = "^7",
+		version = "^9",
 		dependencies = {
 			"nvim-lua/plenary.nvim",
 			"mfussenegger/nvim-dap",
