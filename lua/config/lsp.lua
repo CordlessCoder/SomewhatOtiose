@@ -76,7 +76,7 @@ local function border(hl_name)
 end
 
 vim.lsp.handlers["textDocument/definition"] = goto_definition()
-vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(vim.lsp.diagnostic.on_publish_diagnostics, {
+vim.diagnostic.config({
 	virtual_text = false,
 	underline = true,
 	signs = true,
@@ -86,8 +86,7 @@ vim.api.nvim_create_augroup("lsp_diagnostics_hold", { clear = true })
 vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
 	pattern = "*",
 	callback = function()
-        -- Disable diagnostics on hover if diagnostics are disabled
-		if not Snacks.toggle.diagnostics():get() then
+		if not vim.diagnostic.is_enabled() then
 			return
 		end
 		for _, winid in pairs(vim.api.nvim_tabpage_list_wins(0)) do
@@ -119,8 +118,11 @@ local on_attach = function(client, bufnr)
 		dynamicRegistration = false,
 		lineFoldingOnly = true,
 	}
-	vim.keymap.set("n", "K", vim.lsp.buf.hover, bufopts)
-	vim.keymap.set("n", "<C-space>", vim.lsp.buf.hover, bufopts)
+	local function hover()
+		vim.lsp.buf.hover({ border = border("LspInfoBorder") })
+	end
+	vim.keymap.set("n", "K", hover, bufopts)
+	vim.keymap.set("n", "<C-space>", hover, bufopts)
 	vim.keymap.set("n", "<leader>D", vim.lsp.buf.type_definition, bufopts)
 	vim.keymap.set("n", "<leader>cr", vim.lsp.buf.rename, bufopts)
 	vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, bufopts)
@@ -129,7 +131,9 @@ local on_attach = function(client, bufnr)
 	vim.keymap.set("n", "gd", GotoDefinition, bufopts)
 	vim.keymap.set("n", "<leader>d", PeekDefinition, bufopts)
 	vim.keymap.set("n", "<leader>ci", vim.lsp.buf.implementation, bufopts)
-	vim.keymap.set("n", "<C-k>", vim.lsp.buf.signature_help, bufopts)
+	vim.keymap.set("n", "<C-k>", function()
+		vim.lsp.buf.signature_help({ border = border("LspSagaSignatureBorder") })
+	end, bufopts)
 	vim.keymap.set("n", "<leader>wa", vim.lsp.buf.add_workspace_folder, bufopts)
 	vim.keymap.set("n", "<leader>wr", vim.lsp.buf.remove_workspace_folder, bufopts)
 	vim.keymap.set("n", "<leader>wl", function()
@@ -169,13 +173,6 @@ vim.lsp.config("*", {
 				},
 			},
 		},
-	},
-	handlers = {
-		["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, { border = border("LspInfoBorder") }),
-		["textDocument/signatureHelp"] = vim.lsp.with(
-			vim.lsp.handlers.signature_help,
-			{ border = border("LspSagaSignatureBorder") }
-		),
 	},
 	on_attach = function(client, bufnr)
 		on_attach(client, bufnr)

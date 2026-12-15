@@ -563,7 +563,7 @@ return {
 						end,
 					})
 					:map("<leader>uf")
-				vim.g.autoformat = false
+				require("config.presentation").setup()
 			end,
 		})
 	end,

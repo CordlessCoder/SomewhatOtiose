@@ -9,19 +9,22 @@ return {
 		},
 		ft = { "rust" },
 		config = function()
+			vim.api.nvim_create_autocmd("LspAttach", {
+				callback = function(event)
+					local client = vim.lsp.get_client_by_id(event.data.client_id)
+					local buf = event.buf
+					if not client or client.name ~= "rust-analyzer" or vim.b[buf].rust_hints_initialized then
+						return
+					end
+					vim.b[buf].rust_hints_initialized = true
+					if not require("config.presentation").defer_hints(buf) then
+						vim.lsp.inlay_hint.enable(true, { bufnr = buf })
+					end
+				end,
+			})
 			vim.g.rustaceanvim = {
-				-- Plugin configuration
-				tools = {},
-				-- LSP configuration
 				server = {
-					on_attach = function(client, bufnr)
-						local success, _ = pcall(vim.lsp.inlay_hint.enable, true)
-						if not success then
-							vim.lsp.inlay_hint.enable(0, true)
-						end
-					end,
 					default_settings = {
-						-- rust-analyzer language server configuration
 						["rust-analyzer"] = {
 							cargo = {
 								features = "all",
@@ -29,8 +32,6 @@ return {
 						},
 					},
 				},
-				-- DAP configuration
-				dap = {},
 			}
 		end,
 	},
