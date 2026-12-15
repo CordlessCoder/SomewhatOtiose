@@ -61,12 +61,14 @@ local function enable()
 		format = vim.g.autoformat,
 		diagnostics = vim.diagnostic.is_enabled(),
 		indent = Snacks.indent.enabled,
+		guides = require("ibl.config").config.enabled,
 		blame = vim.g.gitblame_enabled,
 	}
 	vim.g.cmp_enabled = false
 	vim.g.autoformat = false
 	vim.diagnostic.enable(false)
 	Snacks.indent.disable()
+	require("ibl").update({ enabled = false })
 	if saved.blame then
 		require("gitblame").disable()
 	end
@@ -107,6 +109,7 @@ local function disable()
 	vim.g.autoformat = saved.format
 	vim.diagnostic.enable(saved.diagnostics)
 	Snacks.toggle.get("indent"):set(saved.indent)
+	require("ibl").update({ enabled = saved.guides })
 	if saved.blame then
 		require("gitblame").enable()
 	end
@@ -130,7 +133,9 @@ function M.setup()
 	})
 	toggle:map("<leader>up")
 	if vim.g.presentation == 1 then
-		toggle:set(true)
+		vim.schedule(function()
+			toggle:set(true)
+		end)
 	end
 end
 

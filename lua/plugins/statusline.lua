@@ -19,6 +19,11 @@ return {
 					globalstatus = vim.o.laststatus == 3,
 					disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter" } },
 				},
+				sections = {
+					lualine_b = { "branch", "diff", { "diagnostics", cond = function()
+						return vim.diagnostic.is_enabled()
+					end } },
+				},
 				-- sections = {
 				-- 	lualine_a = { "mode" },
 				-- 	lualine_b = { "branch" },
